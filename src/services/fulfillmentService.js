@@ -10,29 +10,29 @@ const fulfillOrder = async (orderId) => {
     const t = await sequelize.transaction();
 
     try {
-        // 1. Get Order
+        //  Get Order
         const order = await Order.findByPk(orderId, { transaction: t });
 
         if (!order) {
             throw new Error("Order not found");
         }
 
-        // ❗ Prevent re-fulfillment
+        // Prevent re-fulfillment
         if (order.status !== 'pending') {
             throw new Error("Order already processed");
         }
 
-        // 2. Get Kirana
+        //  Get Kirana
         const kirana = await Kirana.findByPk(order.kirana_id, { transaction: t });
 
         if (!kirana) {
             throw new Error("Kirana not found");
         }
 
-        // 3. Today's date
+        //  Today's date
         const today = new Date().toISOString().split('T')[0];
 
-        // 4. Get inventory
+        // Get inventory
         const inventories = await Inventory.findAll({
             where: {
                 product_id: order.product_id,
@@ -45,7 +45,7 @@ const fulfillOrder = async (orderId) => {
             throw new Error("No farmers have this product today");
         }
 
-        // 5. Build farmer list
+        // Build farmer list
         let farmers = [];
 
         for (let inv of inventories) {
@@ -69,7 +69,7 @@ const fulfillOrder = async (orderId) => {
             throw new Error("No available stock for this product");
         }
 
-        // 6. BONUS: Cost optimization
+        // Cost optimization
         const DELIVERY_COST = 2;
 
         farmers = farmers.map(f => ({
@@ -77,7 +77,7 @@ const fulfillOrder = async (orderId) => {
             total_cost: (f.price * f.available) + (f.distance * DELIVERY_COST)
         }));
 
-        // 7. Smart sorting
+        // Smart sorting
         farmers.sort((a, b) => {
             if (Math.abs(a.distance - b.distance) <= 10) {
                 return a.total_cost - b.total_cost;
@@ -85,7 +85,7 @@ const fulfillOrder = async (orderId) => {
             return a.distance - b.distance;
         });
 
-        // 8. Allocate stock
+        // Allocate stock
         let remaining = order.quantity;
         let result = [];
 
@@ -108,7 +108,7 @@ const fulfillOrder = async (orderId) => {
                 remaining -= take;
             }
         }
-        // 🔥 MERGE SAME FARMERS
+        //MERGE SAME FARMERS
 const merged = {};
 
 for (let r of result) {
@@ -125,7 +125,7 @@ for (let r of result) {
 
 result = Object.values(merged);
 
-        // 9. Save fulfillment
+        // Save fulfillment
         for (let r of result) {
             await OrderFulfillment.create({
                 order_id: order.id,
@@ -135,14 +135,14 @@ result = Object.values(merged);
             }, { transaction: t });
         }
 
-        // 10. Update order status
+        // Update order status
         order.status = remaining === 0 ? 'assigned' : 'partially_fulfilled';
         await order.save({ transaction: t });
 
-        // 11. Commit transaction
+        //  Commit transaction
         await t.commit();
 
-        // 12. Return response
+        //  Return response
         return {
             order_id: order.id,
             status: order.status,
