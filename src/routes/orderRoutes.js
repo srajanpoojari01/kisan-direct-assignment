@@ -5,10 +5,9 @@ const {
     createOrder, 
     getOrders, 
     getOrderById,
-    fulfillOrderController   // ✅ MUST be here
+    fulfillOrderController  
 } = require('../controllers/orderController');
 
-// routes AFTER import
 router.post('/', createOrder);
 router.get('/', getOrders);
 router.get('/:id', getOrderById);
