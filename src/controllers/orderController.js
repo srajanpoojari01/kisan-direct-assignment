@@ -4,7 +4,7 @@ const Product = require('../models/Product');
 const { fulfillOrder } = require('../services/fulfillmentService');
 
 
-// 🔹 Create Order
+// Create Order
 const createOrder = async (req, res) => {
     try {
         const { kirana_id, product_id, quantity } = req.body;
@@ -30,7 +30,7 @@ const createOrder = async (req, res) => {
 };
 
 
-// 🔹 Get Orders
+// Get Orders
 const getOrders = async (req, res) => {
     try {
         const { status } = req.query;
@@ -47,7 +47,7 @@ const getOrders = async (req, res) => {
 };
 
 
-// 🔹 Get Order by ID
+// Get Order by ID
 const OrderFulfillment = require('../models/OrderFulfillment');
 
 const getOrderById = async (req, res) => {
@@ -73,7 +73,7 @@ const getOrderById = async (req, res) => {
 };
 
 
-// 🔥 Fulfillment Controller (DEFINE FIRST)
+// Fulfillment Controller (DEFINE FIRST)
 const fulfillOrderController = async (req, res) => {
     try {
         const result = await fulfillOrder(req.params.id);
@@ -84,7 +84,7 @@ const fulfillOrderController = async (req, res) => {
 };
 
 
-// ✅ EXPORT AFTER ALL FUNCTIONS
+// EXPORT AFTER ALL FUNCTIONS
 module.exports = {
     createOrder,
     getOrders,
